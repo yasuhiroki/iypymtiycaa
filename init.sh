@@ -2,10 +2,11 @@
 
 set -eu
 
+BRANCH="${1:-master}"
 GH_REPO_BASE_DIR="$HOME/.iypymtiycaa/init/"
 
 mkdir -p "${GH_REPO_BASE_DIR}"
-git clone https://github.com/yasuhiroki/iypymtiycaa "${GH_REPO_BASE_DIR}/iypymtiycaa"
+git clone -b "${BRANCH}" https://github.com/yasuhiroki/iypymtiycaa "${GH_REPO_BASE_DIR}/iypymtiycaa"
 git clone https://github.com/yasuhiroki/zshef "${GH_REPO_BASE_DIR}/zshef"
 
 (
