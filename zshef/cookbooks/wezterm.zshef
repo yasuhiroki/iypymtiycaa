@@ -9,7 +9,7 @@ function zshef::config() {
     cp ${dir}/wezterm.lua ~/.config/wezterm/
     cp -r ${dir}/plugin/. ~/.config/wezterm/plugin/
 
-    zshef::util::mng::is_installed "wezterm" && {
+    if zshef::util::mng::is_installed "wezterm"; then
         wezterm shell-completion --shell zsh > ~/.iypymtiycaa/zsh/completions/_wezterm
-    }
+    fi
 }

@@ -9,6 +9,7 @@ function zshef::update() {
 }
 
 function zshef::config() {
+    mkdir -p ~/.docker
     cat <<EOH > ~/.docker/config.json
 {
   "detachKeys": "ctrl-_,_"

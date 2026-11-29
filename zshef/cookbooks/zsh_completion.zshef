@@ -1,9 +1,9 @@
 #!/usr/bin/env zsh
 
 function zshef::config() {
-    zshef::util::mng::is_installed "kubectl" && {
+    if zshef::util::mng::is_installed "kubectl"; then
         mkdir -p ~/.iypymtiycaa/rc
         echo 'source <(kubectl completion zsh) || true' > ~/.iypymtiycaa/rc/kubectl.sh
-    }
+    fi
 }
 
