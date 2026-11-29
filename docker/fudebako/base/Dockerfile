@@ -27,8 +27,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         openssh-client \
         pkg-config \
         python3-dev \
-        ruby-dev \
         ripgrep \
+        ruby-dev \
+        sqlite3 \
         sudo \
         unzip \
         vim \
@@ -49,10 +50,20 @@ RUN chsh -s /usr/bin/zsh ubuntu \
 USER ubuntu
 WORKDIR /home/ubuntu
 
-RUN curl -O https://raw.githubusercontent.com/yasuhiroki/iypymtiycaa/refs/heads/master/init.sh \
-        && zsh init.sh
+# NOTE: Pass -y via ZSHEF_DEBIAN_INSTALL_CMD because zshef's default apt invocation prompts in non-interactive builds.
+ARG ZSHEF_DEBIAN_INSTALL_CMD="apt-get -y"
+ARG BRANCH=master
+RUN curl -fsSLO "https://raw.githubusercontent.com/yasuhiroki/iypymtiycaa/refs/heads/${BRANCH}/init.sh" \
+        && zsh init.sh "${BRANCH}"
 
 RUN zsh -c 'cd /home/ubuntu/.iypymtiycaa/init/iypymtiycaa/zshef && source load_local_zshef.sh && zshef install && zshef config' \
         && zsh -c 'source ~/.zshrc'
 
+# NOTE: Run commands through a zsh entrypoint so ~/.zshenv sets PATH before exec.
+COPY --chmod=0755 <<'EOF' /usr/local/bin/docker-entrypoint.zsh
+#!/usr/bin/env zsh
+exec "$@"
+EOF
+
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.zsh"]
 CMD ["/usr/bin/zsh"]
