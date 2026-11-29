@@ -13,9 +13,9 @@ function zshef::install::osx() {
 }
 
 function zshef::install::debian() {
-    zshef::util::mng::is_installed "wt" || {
+    if ! zshef::util::mng::is_installed "wt" && [ ! -x "$HOME/.cargo/bin/wt" ]; then
         curl --proto '=https' --tlsv1.2 -LsSf https://github.com/max-sixty/worktrunk/releases/latest/download/worktrunk-installer.sh | sh
-    }
+    fi
 }
 
 function zshef::update() {
@@ -140,6 +140,10 @@ function my::config::worktrunk() {
     local dir="${${(%):-%N}:A:h}/cookbooks/worktrunk"
     cp ${dir}/config.toml ~/.config/worktrunk/
 
-    mkdir -p ~/.iypymtiycaa/rc
-    wt config shell init zsh > ~/.iypymtiycaa/rc/wt.sh
+    local wt_bin
+    wt_bin="$(command -v wt || echo "$HOME/.cargo/bin/wt")"
+    if [ -x "${wt_bin}" ]; then
+        mkdir -p ~/.iypymtiycaa/rc
+        "${wt_bin}" config shell init zsh > ~/.iypymtiycaa/rc/wt.sh
+    fi
 }

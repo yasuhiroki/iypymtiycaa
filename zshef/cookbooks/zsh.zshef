@@ -20,6 +20,7 @@ function zshef::config() {
 path=("/usr/local/sbin" \$path)
 path=("\$HOME/mybin" \$path)
 path=("\$HOME/.local/bin" \$path)
+path=("\$HOME/.cargo/bin" \$path)
 export PATH
 EOH
 }
