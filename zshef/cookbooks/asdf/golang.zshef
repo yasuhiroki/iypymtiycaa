@@ -16,13 +16,13 @@ function zshef::install() {
     }
 
     zshef::util::mng::is_installed "gopls" || {
-        go get golang.org/x/tools/gopls
+        go install golang.org/x/tools/gopls@latest
     }
 }
 
 function zshef::update() {
     zshef::util::mng::is_installed "gopls" && {
-        go get -u golang.org/x/tools/gopls
+        go install golang.org/x/tools/gopls@latest
     }
 }
 
