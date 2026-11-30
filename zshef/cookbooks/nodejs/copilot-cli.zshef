@@ -1,0 +1,8 @@
+#!/usr/bin/env zsh
+
+function zshef::install::debian() {
+    zshef::util::mng::is_installed "copilot" || {
+        npm install -g @github/copilot
+    }
+}
+
