@@ -41,7 +41,7 @@ fi
 source ${ZIM_HOME}/init.zsh
 
 # Read custom configure
-for f in ~/.iypymtiycaa/rc/*.sh(N)
+for f in ~/.iypymtiycaa/*/*.sh(N)
 do
     test -f "$f" || continue
     source "$f" || echo "Could not source $f"
