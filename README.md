@@ -28,6 +28,8 @@ This repository is my tips and useful scripts for me.
   - `npx skills add yasuhiroki/iypymtiycaa/skills`
 - plugin
   - `agy plugin install https://github.com/yasuhiroki/agy/wezterm-ai-state`
+  - `copilot plugin install yasuhiroki/iypymtiycaa:copilot/wezterm-ai-state`
+  - `/plugin install wezterm-ai-state --marketplace yasuhiroki/iypymtiycaa` (Claude Code)
 
 ### Docker
 

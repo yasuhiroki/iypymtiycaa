@@ -1,0 +1,6 @@
+{
+  "name": "wezterm-ai-state",
+  "version": "0.0.1",
+  "description": "Sync GitHub Copilot CLI state to WezTerm UserVar",
+  "hooks": "hooks.json"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "iypymtiycaa",
+  "owner": { "name": "yasuhiroki" },
+  "plugins": [
+    {
+      "name": "wezterm-ai-state",
+      "source": "./claude/wezterm-ai-state",
+      "description": "Sync Claude Code state to WezTerm UserVar"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "type": "command", "bash": "sh ./set-state.sh idle", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ],
+    "userPromptSubmitted": [
+      { "type": "command", "bash": "sh ./set-state.sh running", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ],
+    "preToolUse": [
+      { "type": "command", "matcher": "ask_user", "bash": "sh ./set-state.sh ask", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ],
+    "notification": [
+      { "type": "command", "matcher": "permission_prompt", "bash": "sh ./set-state.sh ask", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ],
+    "postToolUse": [
+      { "type": "command", "bash": "sh ./set-state.sh running", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ],
+    "agentStop": [
+      { "type": "command", "bash": "sh ./set-state.sh complete", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ]
+  }
+}
