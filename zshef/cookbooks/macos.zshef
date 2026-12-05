@@ -1,0 +1,35 @@
+#!/usr/bin/env zsh
+
+function zshef::config::osx() {
+    my::macos::config::keyboard || return 1
+    my::macos::config::services || return 1
+    my::macos::config::trackpad || return 1
+    my::macos::apply_settings
+}
+
+function my::macos::config::keyboard() {
+    defaults write -g KeyRepeat -int 2 || return 1
+    defaults write -g InitialKeyRepeat -int 15 || return 1
+    defaults write -g AppleKeyboardUIMode -int 2 || return 1
+}
+
+function my::macos::config::services() {
+    # NOTE: Use -dict-add to avoid overwriting other entries in NSServicesStatus.
+    defaults write pbs NSServicesStatus -dict-add \
+        'com.apple.Terminal - Search man Page Index in Terminal - searchManPages' \
+        '<dict><key>enabled_context_menu</key><false/><key>enabled_services_menu</key><false/><key>presentation_modes</key><dict><key>ContextMenu</key><false/><key>ServicesMenu</key><false/></dict></dict>' || return 1
+}
+
+function my::macos::config::trackpad() {
+    defaults write -g AppleEnableSwipeNavigateWithScrolls -bool false || return 1
+    defaults write com.apple.AppleMultitouchTrackpad TrackpadThreeFingerHorizSwipeGesture -int 1 || return 1
+    defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeFingerHorizSwipeGesture -int 1 || return 1
+}
+
+function my::macos::apply_settings() {
+    # NOTE: Private Apple binary; guard existence in case future macOS versions move or remove it.
+    local activate_settings="/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings"
+    if [[ -x "${activate_settings}" ]]; then
+        "${activate_settings}" -u || true
+    fi
+}
