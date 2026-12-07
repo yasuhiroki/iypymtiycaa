@@ -8,7 +8,7 @@ function zshef::install::osx() {
 
 function zshef::config::osx() {
     local dir="${${(%):-%N}:A:h}/cookbooks/karabiner"
-    mkdir ~/.config/karabiner/
+    mkdir -p ~/.config/karabiner/
     cp ${dir}/karabiner.json ~/.config/karabiner/
 }
 

@@ -36,6 +36,7 @@
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
                       "^com\\.github\\.wez\\.wezterm$",
+                      "^com\\.superlogical\\.rex$",
                       "^com\\.microsoft\\.VSCode",
                       "^org\\.vim\\."
                     ],
@@ -56,6 +57,7 @@
                       "^com\\.apple\\.Terminal$",
                       "^com\\.googlecode\\.iterm2$",
                       "^com\\.github\\.wez\\.wezterm$",
+                      "^com\\.superlogical\\.rex$",
                       "^com\\.microsoft\\.VSCode",
                       "^org\\.vim\\."
                     ],
