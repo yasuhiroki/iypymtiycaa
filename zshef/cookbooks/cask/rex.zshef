@@ -1,0 +1,7 @@
+#!/usr/bin/env zsh
+
+function zshef::config::osx() {
+    local dir="${${(%):-%N}:A:h}/cookbooks/rex"
+    mkdir -p ~/.config/rex
+    cp "${dir}/init.lua" ~/.config/rex/init.lua
+}
