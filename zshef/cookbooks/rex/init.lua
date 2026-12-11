@@ -104,3 +104,4 @@ rex.bind("copy/ctrl+c", "pane.copy_mode.exit")
 rex.bind("copy/ctrl+g", "pane.copy_mode.exit")
 rex.bind("copy/ctrl+[", "pane.copy_mode.exit")
 
+rex.unbind("cmd+w")
