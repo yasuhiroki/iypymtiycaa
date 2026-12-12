@@ -16,7 +16,7 @@ alias yuhei=git
 alias yk=git
 
 alias ypush="git push -u origin HEAD"
-alias ypushf="git push -f -u origin HEAD"
+alias ypushf="git push --force-with-lease -u origin HEAD"
 
 alias kc="kubectl"
 
