@@ -3,12 +3,12 @@
 source ${${(%):-%N}:A:h}/_func.sh
 
 function zshef::install::osx() {
-    zshef::util::os::mac::install "libffi"
+    zshef::util::os::mac::install "libffi" || return 1
 
     local lang="ruby"
     local ver="4.0.10"
     my::asdf::is_installed "${lang}" "${ver}" || {
-        param=( \
+        local param=( \
             "${lang}" \
             "${ver}" \
             "https://github.com/asdf-vm/asdf-ruby.git" \
@@ -18,10 +18,11 @@ function zshef::install::osx() {
         export CPPFLAGS="-I/opt/homebrew/opt/libffi/include"
         export PKG_CONFIG_PATH="/opt/homebrew/opt/libffi/lib/pkgconfig"
 
-        my::asdf::default_install ${param[@]}
-   }
+        my::asdf::default_install "${param[@]}" || return 1
+    }
 
-   gem install rubocop ruby-lsp
+    my::asdf::is_current "${lang}" "${ver}" || return 1
+    gem install rubocop ruby-lsp
 }
 
 function zshef::install::debian() {
@@ -40,11 +41,13 @@ function zshef::install::debian() {
             "https://github.com/asdf-vm/asdf-ruby.git" \
         )
 
-        my::asdf::default_install ${param[@]} || return 1
+        my::asdf::default_install "${param[@]}" || return 1
     }
 
+    my::asdf::is_current "${lang}" "${ver}" || return 1
     gem install rubocop ruby-lsp
 }
+
 function zshef::update() {
     :
 }
