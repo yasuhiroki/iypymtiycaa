@@ -6,7 +6,7 @@ function zshef::install::osx() {
     zshef::util::os::mac::install "libffi"
 
     local lang="ruby"
-    local ver="3.4.5"
+    local ver="4.0.10"
     my::asdf::is_installed "${lang}" "${ver}" || {
         param=( \
             "${lang}" \
@@ -26,7 +26,7 @@ function zshef::install::osx() {
 
 function zshef::install::debian() {
     local lang="ruby"
-    local ver="3.4.5"
+    local ver="4.0.10"
     my::asdf::is_installed "${lang}" "${ver}" || {
         zshef::util::os::debian::install \
             "autoconf" "bison" "patch" "build-essential" \
