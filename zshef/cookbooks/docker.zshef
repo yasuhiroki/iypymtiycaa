@@ -27,7 +27,11 @@ EOH
 
 function zshef::config::macos() {
     ! test -d /Applications/Docker.app/ || {
-        mkdir -p ~/.iypymtiycaa/zsh/completions
+        mkdir -p ~/.iypymtiycaa/env ~/.iypymtiycaa/zsh/completions
+        cat <<EOH > ~/.iypymtiycaa/env/dockerrc.sh
+[ -d "\$HOME/.docker/bin" ] && path+=("\$HOME/.docker/bin")
+export PATH
+EOH
         ln -f -s /Applications/Docker.app/Contents/Resources/etc/docker.zsh-completion ~/.iypymtiycaa/zsh/completions/_docker
         ln -f -s /Applications/Docker.app/Contents/Resources/etc/docker-compose.zsh-completion ~/.iypymtiycaa/zsh/completions/_docker-compose
     }

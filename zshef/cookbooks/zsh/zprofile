@@ -1,0 +1,5 @@
+# macOS /etc/zprofile (path_helper) and Debian /etc/zsh/zprofile (/etc/profile)
+# run after ~/.zshenv and push /usr/bin and /bin ahead of user PATHs.
+if [[ -f "${ZDOTDIR:-$HOME}/.zshenv" ]]; then
+    source "${ZDOTDIR:-$HOME}/.zshenv"
+fi
