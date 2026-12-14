@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-source ${${(%):-%N}:A:h}/../docker/_func.sh
+source ${${(%):-%N}:A:h}/../../docker/_func.sh
 
 function my::golang::docker::img() {
     echo "yasuhiroki/golang:alpine"
@@ -29,7 +29,7 @@ function my::install::docker() {
         return 1
     }
 
-    my::docker::build "golang" "$(my::golang::docker::img)"
+    my::docker::build "asdf/golang" "$(my::golang::docker::img)"
 
     my::docker::language::init \
         "$(my::golang::docker::img)" \

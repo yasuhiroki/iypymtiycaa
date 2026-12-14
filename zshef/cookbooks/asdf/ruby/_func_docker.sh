@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-source ${${(%):-%N}:A:h}/../docker/_func.sh
+source ${${(%):-%N}:A:h}/../../docker/_func.sh
 
 function my::ruby::docker::img() {
     echo "yasuhiroki/ruby:alpine"
@@ -30,7 +30,7 @@ function my::install::docker() {
         return 1
     }
 
-    my::docker::build "ruby" "yasuhiroki/ruby:alpine"
+    my::docker::build "asdf/ruby" "yasuhiroki/ruby:alpine"
 
     my::docker::language::init \
         "$(my::ruby::docker::img)" \

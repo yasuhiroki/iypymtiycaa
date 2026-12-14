@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-source ${${(%):-%N}:A:h}/../docker/_func.sh
+source ${${(%):-%N}:A:h}/../../docker/_func.sh
 
 function my::nodejs::docker::img() {
     echo "yasuhiroki/node:alpine"
@@ -30,7 +30,7 @@ function my::install::docker() {
         return 1
     }
 
-    my::docker::build "nodejs" "$(my::nodejs::docker::img)"
+    my::docker::build "asdf/nodejs" "$(my::nodejs::docker::img)"
 
     my::docker::language::init \
         "$(my::nodejs::docker::img)" \
