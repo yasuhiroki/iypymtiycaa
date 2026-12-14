@@ -1,38 +1,38 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     zshef::util::mng::is_installed "gcat" || {
-        zshef::util::os::mac::install "coreutils"
+        zshef::util::os::macos::install "coreutils"
     }
 
     zshef::util::mng::is_installed "gsed" || {
-        zshef::util::os::mac::install "gnu-sed"
+        zshef::util::os::macos::install "gnu-sed"
     }
 
     zshef::util::mng::is_installed "grep" || {
-        zshef::util::os::mac::install "grep"
+        zshef::util::os::macos::install "grep"
     }
 
     zshef::util::mng::is_installed "gawk" || {
-        zshef::util::os::mac::install "gawk"
+        zshef::util::os::macos::install "gawk"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "gcat" && {
-        zshef::util::os::mac::update "coreutils"
+        zshef::util::os::macos::update "coreutils"
     }
 
     zshef::util::mng::is_installed "gsed" && {
-        zshef::util::os::mac::update "gnu-sed"
+        zshef::util::os::macos::update "gnu-sed"
     }
 
     zshef::util::mng::is_installed "grep" && {
-        zshef::util::os::mac::update "grep"
+        zshef::util::os::macos::update "grep"
     }
 
     zshef::util::mng::is_installed "gawk" && {
-        zshef::util::os::mac::update "gawk"
+        zshef::util::os::macos::update "gawk"
     }
 }
 

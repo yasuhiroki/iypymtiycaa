@@ -2,7 +2,7 @@
 
 function zshef::install::debian() {
     zshef::util::mng::is_installed "xsel" || {
-        sudo apt -y install xsel
+        zshef::util::os::debian::install "xsel"
     }
 }
 

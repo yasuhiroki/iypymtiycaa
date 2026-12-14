@@ -1,26 +1,13 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install() {
     zshef::util::mng::is_installed "rg" || {
-        zshef::util::os::mac::install "ripgrep"
+        zshef::util::os::install "ripgrep"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update() {
     zshef::util::mng::is_installed "rg" && {
-        zshef::util::os::mac::update "ripgrep"
+        zshef::util::os::update "ripgrep"
     }
 }
-
-function zshef::install::debian() {
-    zshef::util::mng::is_installed "rg" || {
-        zshef::util::os::debian::install "ripgrep"
-    }
-}
-
-function zshef::update::debian() {
-    zshef::util::mng::is_installed "rg" && {
-        zshef::util::os::debian::update "ripgrep"
-    }
-}
-

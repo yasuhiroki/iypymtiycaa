@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
 
-function my::local::tmp::dir::osx() {
+function my::local::tmp::dir::macos() {
     echo "/private/var/folders/1d/yhbvtw1n5tnf4fxgwjb_wpzw0000gn/T"
 }
 
-function my::docker::tmp::dir::osx() {
+function my::docker::tmp::dir::macos() {
     echo "/var/folders/1d/yhbvtw1n5tnf4fxgwjb_wpzw0000gn/T"
 }
 
@@ -71,7 +71,7 @@ function my::docker::bin::opt::share::pwd() {
 function _my::docker::bin::option() {
     local opt=(\
         "${1}" \
-        "-v $(my::local::tmp::dir::osx):$(my::docker::tmp::dir::osx):cached" \
+        "-v $(my::local::tmp::dir::macos):$(my::docker::tmp::dir::macos):cached" \
         "$(my::docker::bin::opt::share::pwd)" \
     )
     echo ${opt[@]}

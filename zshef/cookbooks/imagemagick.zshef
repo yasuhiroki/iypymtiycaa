@@ -1,33 +1,13 @@
 #!/usr/bin/env zsh
 
 function zshef::install() {
-    :
-}
-
-function zshef::install::osx() {
     zshef::util::mng::is_installed "identify" || {
-        zshef::util::os::mac::install "imagemagick"
+        zshef::util::os::install "imagemagick"
     }
 }
 
 function zshef::update() {
-    :
-}
-
-function zshef::update::osx() {
     zshef::util::mng::is_installed "identify" && {
-        zshef::util::os::mac::update "imagemagick"
-    }
-}
-
-function zshef::install::debian() {
-    zshef::util::mng::is_installed "identify" || {
-        zshef::util::os::debian::install "imagemagick"
-    }
-}
-
-function zshef::update::debian() {
-    zshef::util::mng::is_installed "identify" && {
-        zshef::util::os::debian::update "imagemagick"
+        zshef::util::os::update "imagemagick"
     }
 }

@@ -2,25 +2,25 @@
 
 source ${${(%):-%N}:A:h}/_func.sh
 
+ASDF_NODEJS_LANG="nodejs"
+ASDF_NODEJS_VERSION="26.15.0"
+
 function zshef::install() {
     # TODO: install gpg when use OSX
-    local lang="nodejs"
-    local ver="26.15.0"
-    my::asdf::is_installed "${lang}" "${ver}" || {
-        param=( \
-            "${lang}" \
-            "${ver}" \
-            "https://github.com/asdf-vm/asdf-nodejs.git"\
-        )
-
-        my::asdf::default_install ${param[@]}
-        [ $? != 0 ] && return $?
+    my::asdf::is_installed "${ASDF_NODEJS_LANG}" "${ASDF_NODEJS_VERSION}" || {
+        my::asdf::default_install \
+            "${ASDF_NODEJS_LANG}" \
+            "${ASDF_NODEJS_VERSION}" \
+            "https://github.com/asdf-vm/asdf-nodejs.git"
     }
+}
 
+function zshef::install::after() {
+    my::asdf::is_current "${ASDF_NODEJS_LANG}" "${ASDF_NODEJS_VERSION}" || return 1
     my::install::modules
 }
 
-function zshef::update() {
+function zshef::update::after() {
     zshef::util::mng::is_installed "node" && {
         my::update::modules
     }

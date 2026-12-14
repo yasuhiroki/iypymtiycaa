@@ -1,35 +1,39 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    which -a ctags | grep -q '/usr/local/bin/ctags' || {
-        brew tap universal-ctags/universal-ctags
-        brew install --HEAD universal-ctags
-    }
-
-    my::y_ctags::install
+function zshef::install::macos::before() {
+    which -a ctags | grep -q '/usr/local/bin/ctags' && return 0
+    brew tap universal-ctags/universal-ctags
 }
 
-function zshef::update::osx() {
+function zshef::install::macos() {
+    which -a ctags | grep -q '/usr/local/bin/ctags' || {
+        brew install --HEAD universal-ctags
+    }
+}
+
+function zshef::update::macos() {
     which -a ctags | grep -q '/usr/local/bin/ctags' && {
         brew reinstall universal-ctags
     }
-
-    my::y_ctags::install
 }
 
 function zshef::install::debian() {
     zshef::util::mng::is_installed "ctags" || {
         zshef::util::os::debian::install "universal-ctags"
     }
-
-    my::y_ctags::install
 }
 
 function zshef::update::debian() {
     zshef::util::mng::is_installed "ctags" && {
         zshef::util::os::debian::update "universal-ctags"
     }
+}
 
+function zshef::install::after() {
+    my::y_ctags::install
+}
+
+function zshef::update::after() {
     my::y_ctags::install
 }
 

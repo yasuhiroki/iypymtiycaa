@@ -1,13 +1,13 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "keepassxc" || {
-        zshef::util::os::mac::install "keepassxc"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "keepassxc" || {
+        zshef::util::os::macos::install "keepassxc"
     }
 }
 
-function zshef::update::osx() {
-    zshef::util::os::mac::is_installed "keepassxc" &&{
-        zshef::util::os::mac::update "keepassxc"
+function zshef::update::macos() {
+    zshef::util::os::macos::is_installed "keepassxc" &&{
+        zshef::util::os::macos::update "keepassxc"
     }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "zoom" || {
-        zshef::util::os::mac::install "zoom"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "zoom" || {
+        zshef::util::os::macos::install "zoom"
     }
 }

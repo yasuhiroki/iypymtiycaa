@@ -1,34 +1,23 @@
 #!/usr/bin/env zsh
 
-function zshef::install::debian() {
-    zshef::util::mng::is_installed "gh" || {
-        zshef::util::os::debian::add_repo \
-          "github-cli" \
-          "https://cli.github.com/packages/githubcli-archive-keyring.gpg" \
-          "https://cli.github.com/packages" "stable" "main" \
-          && zshef::util::os::debian::install "gh"
-    }
+function zshef::install::debian::before() {
+    zshef::util::mng::is_installed "gh" && return 0
+
+    zshef::util::os::debian::add_repo \
+      "github-cli" \
+      "https://cli.github.com/packages/githubcli-archive-keyring.gpg" \
+      "https://cli.github.com/packages" "stable" "main"
 }
 
-function zshef::install::osx() {
+function zshef::install() {
     zshef::util::mng::is_installed "gh" || {
-        zshef::util::os::mac::install "gh"
+        zshef::util::os::install "gh"
     }
 }
 
 function zshef::update() {
-    :
-}
-
-function zshef::update::debian() {
     zshef::util::mng::is_installed "gh" && {
-        zshef::util::os::debian::update "gh"
-    }
-}
-
-function zshef::update::osx() {
-    zshef::util::mng::is_installed "gh" && {
-        zshef::util::os::mac::update "gh"
+        zshef::util::os::update "gh"
     }
 }
 

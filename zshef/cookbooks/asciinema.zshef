@@ -2,26 +2,14 @@
 # > Record and share your terminal sessions, the right way
 # > https://asciinema.org/
 
-function zshef::install::osx() {
+function zshef::install() {
     zshef::util::mng::is_installed "asciinema" || {
-        zshef::util::os::mac::install "asciinema"
+        zshef::util::os::install "asciinema"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update() {
     zshef::util::mng::is_installed "asciinema" && {
-        zshef::util::os::mac::update "asciinema"
-    }
-}
-
-function zshef::install::debian() {
-    zshef::util::mng::is_installed "asciinema" || {
-        zshef::util::os::debian::install "asciinema"
-    }
-}
-
-function zshef::update::debian() {
-    zshef::util::mng::is_installed "asciinema" && {
-        zshef::util::os::debian::update "asciinema"
+        zshef::util::os::update "asciinema"
     }
 }

@@ -1,15 +1,15 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     zshef::util::mng::is_installed "copilot" || {
-        zshef::util::os::mac::install "copilot-cli"
+        zshef::util::os::macos::install "copilot-cli"
     }
 }
 
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "copilot" && {
-        zshef::util::os::mac::update "copilot-cli"
+        zshef::util::os::macos::update "copilot-cli"
     }
 }
 

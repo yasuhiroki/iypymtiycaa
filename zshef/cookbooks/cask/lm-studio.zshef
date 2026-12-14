@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "lm-studio" || {
-        zshef::util::os::mac::install "lm-studio"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "lm-studio" || {
+        zshef::util::os::macos::install "lm-studio"
     }
 }
 

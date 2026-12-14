@@ -2,25 +2,26 @@
 
 source ${${(%):-%N}:A:h}/_func.sh
 
+ASDF_GOLANG_LANG="go"
+ASDF_GOLANG_VERSION="1.27.3"
+
 function zshef::install() {
-    local lang="go"
-    local ver="1.27.3"
-    my::asdf::is_installed "${lang}" "${ver}" || {
-        param=( \
-          "${lang}" \
-          "${ver}" \
-          "https://github.com/kennyp/asdf-golang.git" \
-        )
-
-        my::asdf::default_install ${param[@]}
+    my::asdf::is_installed "${ASDF_GOLANG_LANG}" "${ASDF_GOLANG_VERSION}" || {
+        my::asdf::default_install \
+            "${ASDF_GOLANG_LANG}" \
+            "${ASDF_GOLANG_VERSION}" \
+            "https://github.com/kennyp/asdf-golang.git"
     }
+}
 
+function zshef::install::after() {
+    my::asdf::is_current "${ASDF_GOLANG_LANG}" "${ASDF_GOLANG_VERSION}" || return 1
     zshef::util::mng::is_installed "gopls" || {
         go install golang.org/x/tools/gopls@latest
     }
 }
 
-function zshef::update() {
+function zshef::update::after() {
     zshef::util::mng::is_installed "gopls" && {
         go install golang.org/x/tools/gopls@latest
     }

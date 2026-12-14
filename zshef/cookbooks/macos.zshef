@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-function zshef::config::osx() {
+function zshef::config::macos() {
     my::macos::config::keyboard || return 1
     my::macos::config::services || return 1
     my::macos::config::trackpad || return 1

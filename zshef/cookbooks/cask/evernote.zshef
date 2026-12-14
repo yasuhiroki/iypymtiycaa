@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "evernote" || {
-        zshef::util::os::mac::install "evernote"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "evernote" || {
+        zshef::util::os::macos::install "evernote"
     }
 }

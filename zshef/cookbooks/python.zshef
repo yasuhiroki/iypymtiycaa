@@ -1,15 +1,13 @@
 #!/usr/bin/env zsh
 
-source ${${(%):-%N}:A:h}/asdf/_func.sh
-
-function zshef::install::osx() {
-    zshef::util::os::mac::install "python"
-    zshef::util::os::mac::install "uv"
+function zshef::install::macos() {
+    zshef::util::os::macos::install "python"
+    zshef::util::os::macos::install "uv"
 }
 
-function zshef::update::osx() {
-    zshef::util::os::mac::update "python"
-    zshef::util::os::mac::update "uv"
+function zshef::update::macos() {
+    zshef::util::os::macos::update "python"
+    zshef::util::os::macos::update "uv"
 }
 
 function zshef::install::debian() {
@@ -24,7 +22,7 @@ function zshef::update::debian() {
     }
 }
 
-function zshef::config::osx() {
+function zshef::config::macos() {
     mkdir -p ~/.iypymtiycaa/env
     cat <<EOH > ~/.iypymtiycaa/env/pythonrc.sh
 path=("\$(brew --prefix)/opt/python/libexec/bin" \$path)

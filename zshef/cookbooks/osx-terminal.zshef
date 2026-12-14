@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     test -d ~/.osx-terminal-themes || {
         git clone git@github.com:lysyi3m/osx-terminal-themes.git ~/.osx-terminal-themes
         local theme='Solarized Dark'
@@ -8,11 +8,11 @@ function zshef::install::osx() {
     }
 
     zshef::util::mng::is_installed "terminal-notifier" || {
-        zshef::util::os::mac::install "terminal-notifier"
+        zshef::util::os::macos::install "terminal-notifier"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     test -d ~/.osx-terminal-themes && {
         (
         cd ~/.osx-terminal-themes
@@ -21,7 +21,7 @@ function zshef::update::osx() {
     }
 
     zshef::util::mng::is_installed "terminal-notifier" && {
-        zshef::util::os::mac::update "terminal-notifier"
+        zshef::util::os::macos::update "terminal-notifier"
     }
     :
 }

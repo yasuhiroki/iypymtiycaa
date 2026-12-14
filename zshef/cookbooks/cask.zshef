@@ -1,10 +1,10 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     brew tap homebrew/cask
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     :
 }
 

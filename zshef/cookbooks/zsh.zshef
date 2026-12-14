@@ -25,7 +25,7 @@ export PATH
 EOH
 }
 
-function zshef::config::osx() {
+function zshef::config::macos() {
     mkdir -p ~/.iypymtiycaa/env
     cat <<EOH > ~/.iypymtiycaa/env/_path_brew.sh
 path=("/opt/homebrew/sbin" \$path)

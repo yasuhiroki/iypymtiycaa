@@ -2,49 +2,39 @@
 
 source ${${(%):-%N}:A:h}/_func.sh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::install "libffi" || return 1
+ASDF_RUBY_LANG="ruby"
+ASDF_RUBY_VERSION="4.0.10"
 
-    local lang="ruby"
-    local ver="4.0.10"
-    my::asdf::is_installed "${lang}" "${ver}" || {
-        local param=( \
-            "${lang}" \
-            "${ver}" \
-            "https://github.com/asdf-vm/asdf-ruby.git" \
-        )
+function zshef::install::macos::before() {
+    my::asdf::is_installed "${ASDF_RUBY_LANG}" "${ASDF_RUBY_VERSION}" && return 0
 
-        export LDFLAGS="-L/opt/homebrew/opt/libffi/lib"
-        export CPPFLAGS="-I/opt/homebrew/opt/libffi/include"
-        export PKG_CONFIG_PATH="/opt/homebrew/opt/libffi/lib/pkgconfig"
-
-        my::asdf::default_install "${param[@]}" || return 1
-    }
-
-    my::asdf::is_current "${lang}" "${ver}" || return 1
-    gem install rubocop ruby-lsp
+    zshef::util::os::macos::install "libffi" || return 1
+    export LDFLAGS="-L/opt/homebrew/opt/libffi/lib"
+    export CPPFLAGS="-I/opt/homebrew/opt/libffi/include"
+    export PKG_CONFIG_PATH="/opt/homebrew/opt/libffi/lib/pkgconfig"
 }
 
-function zshef::install::debian() {
-    local lang="ruby"
-    local ver="4.0.10"
-    my::asdf::is_installed "${lang}" "${ver}" || {
-        zshef::util::os::debian::install \
-            "autoconf" "bison" "patch" "build-essential" \
-            "libssl-dev" "libyaml-dev" "libreadline-dev" "zlib1g-dev" \
-            "libgmp-dev" "libncurses-dev" "libffi-dev" "libgdbm-dev" \
-            "libdb-dev" "uuid-dev" || return 1
+function zshef::install::debian::before() {
+    my::asdf::is_installed "${ASDF_RUBY_LANG}" "${ASDF_RUBY_VERSION}" && return 0
 
-        local param=( \
-            "${lang}" \
-            "${ver}" \
-            "https://github.com/asdf-vm/asdf-ruby.git" \
-        )
+    zshef::util::os::debian::install \
+        "autoconf" "bison" "patch" "build-essential" \
+        "libssl-dev" "libyaml-dev" "libreadline-dev" "zlib1g-dev" \
+        "libgmp-dev" "libncurses-dev" "libffi-dev" "libgdbm-dev" \
+        "libdb-dev" "uuid-dev"
+}
 
-        my::asdf::default_install "${param[@]}" || return 1
+function zshef::install() {
+    my::asdf::is_installed "${ASDF_RUBY_LANG}" "${ASDF_RUBY_VERSION}" || {
+        my::asdf::default_install \
+            "${ASDF_RUBY_LANG}" \
+            "${ASDF_RUBY_VERSION}" \
+            "https://github.com/asdf-vm/asdf-ruby.git"
     }
+}
 
-    my::asdf::is_current "${lang}" "${ver}" || return 1
+function zshef::install::after() {
+    my::asdf::is_current "${ASDF_RUBY_LANG}" "${ASDF_RUBY_VERSION}" || return 1
     gem install rubocop ruby-lsp
 }
 

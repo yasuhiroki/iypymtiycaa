@@ -5,27 +5,14 @@
 #   $ jo a=hoge b=true "c=[1,null,3]"
 #   {"a":"hoge","b":true,"c":[1,null,3]}
 
-
-function zshef::install::osx() {
+function zshef::install() {
     zshef::util::mng::is_installed "jo" || {
-        zshef::util::os::mac::install "jo"
+        zshef::util::os::install "jo"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update() {
     zshef::util::mng::is_installed "jo" && {
-        zshef::util::os::mac::update "jo"
-    }
-}
-
-function zshef::install::debian() {
-    zshef::util::mng::is_installed "jo" || {
-        zshef::util::os::debian::install "jo"
-    }
-}
-
-function zshef::update::debian() {
-    zshef::util::mng::is_installed "jo" && {
-        zshef::util::os::debian::update "jo"
+        zshef::util::os::update "jo"
     }
 }

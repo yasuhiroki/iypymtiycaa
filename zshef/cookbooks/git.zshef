@@ -6,9 +6,9 @@ function zshef::install() {
     }
 }
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     zshef::util::mng::is_installed "wt" || {
-        zshef::util::os::mac::install "worktrunk"
+        zshef::util::os::macos::install "worktrunk"
     }
 }
 
@@ -24,9 +24,9 @@ function zshef::update() {
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "wt" && {
-        zshef::util::os::mac::update "worktrunk"
+        zshef::util::os::macos::update "worktrunk"
     }
 }
 
@@ -84,11 +84,11 @@ function my::config::alias() {
     git config --global alias.wt '!wt'
 }
 
-function zshef::config::osx() {
-    git config --global alias.done "!$(my::config::alias::done::osx)"
+function zshef::config::macos() {
+    git config --global alias.done "!$(my::config::alias::done::macos)"
 }
 
-function my::config::alias::done::osx() {
+function my::config::alias::done::macos() {
     echo "f() { git log --pretty=format:'- [x] %s' \${1:-\$(git rev-parse --abbrev-ref origin/HEAD)}..\${2:-HEAD} | awk '\$0' | tac ; }; f"
 }
 

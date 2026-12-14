@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "visual-studio-code" || {
-        zshef::util::os::mac::install "visual-studio-code"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "visual-studio-code" || {
+        zshef::util::os::macos::install "visual-studio-code"
     }
 }
 

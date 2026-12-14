@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "google-chrome" || {
-        zshef::util::os::mac::install "google-chrome"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "google-chrome" || {
+        zshef::util::os::macos::install "google-chrome"
     }
 }
 

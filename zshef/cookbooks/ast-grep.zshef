@@ -1,14 +1,14 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     zshef::util::mng::is_installed "ast-grep" || {
-        zshef::util::os::mac::install "ast-grep"
+        zshef::util::os::macos::install "ast-grep"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "ast-grep" && {
-        zshef::util::os::mac::update "ast-grep"
+        zshef::util::os::macos::update "ast-grep"
     }
 }
 

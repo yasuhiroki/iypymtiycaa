@@ -1,8 +1,8 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "figma" || {
-        zshef::util::os::mac::install "figma"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "figma" || {
+        zshef::util::os::macos::install "figma"
     }
 }
 

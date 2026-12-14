@@ -1,27 +1,36 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos::before() {
+    zshef::util::mng::is_installed "terraform" && return 0
+    brew tap hashicorp/tap
+}
+
+function zshef::install::macos() {
     zshef::util::mng::is_installed "terraform" || {
-        brew tap hashicorp/tap
-        zshef::util::os::mac::install "hashicorp/tap/terraform"
+        zshef::util::os::macos::install "hashicorp/tap/terraform"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "terraform" && {
-        zshef::util::os::mac::update "hashicorp/tap/terraform"
+        zshef::util::os::macos::update "hashicorp/tap/terraform"
     }
+}
+
+function zshef::install::debian::before() {
+    zshef::util::mng::is_installed "terraform" && return 0
+
+    local codename
+    codename="$(. /etc/os-release && echo "${UBUNTU_CODENAME:-${VERSION_CODENAME}}")"
+    zshef::util::os::debian::add_repo \
+      "hashicorp" \
+      "https://apt.releases.hashicorp.com/gpg" \
+      "https://apt.releases.hashicorp.com" "${codename:?}" "main"
 }
 
 function zshef::install::debian() {
     zshef::util::mng::is_installed "terraform" || {
-        local codename
-        codename="$(. /etc/os-release && echo "${UBUNTU_CODENAME:-${VERSION_CODENAME}}")"
-        zshef::util::os::debian::add_repo \
-          "hashicorp" \
-          "https://apt.releases.hashicorp.com/gpg" \
-          "https://apt.releases.hashicorp.com" "${codename:?}" "main" \
-          && zshef::util::os::debian::install "terraform"
+        zshef::util::os::debian::install "terraform"
     }
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "kindle" || {
-        zshef::util::os::mac::install "kindle"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "kindle" || {
+        zshef::util::os::macos::install "kindle"
     }
 }

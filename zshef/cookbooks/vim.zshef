@@ -1,31 +1,19 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos::before() {
+    zshef::util::mng::is_installed "vim" && return 0
+    zshef::util::os::macos::install "cmake" "boost" "lua@5.3"
+}
+
+function zshef::install() {
     zshef::util::mng::is_installed "vim" || {
-        zshef::util::os::mac::install "vim"
-        my::depends::osx
+        zshef::util::os::install "vim"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update() {
     zshef::util::mng::is_installed "vim" && {
-        zshef::util::os::mac::update "vim"
+        zshef::util::os::update "vim"
     }
-}
-
-function zshef::install::debian() {
-    zshef::util::mng::is_installed "vim" || {
-        zshef::util::os::debian::install "vim"
-    }
-}
-
-function zshef::update::debian() {
-    zshef::util::mng::is_installed "vim" && {
-        zshef::util::os::debian::update "vim"
-    }
-}
-
-function my::depends::osx() {
-    brew install cmake boost lua@5.3
 }
 

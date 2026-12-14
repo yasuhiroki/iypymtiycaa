@@ -25,7 +25,7 @@ function d::sh() {
 EOH
 }
 
-function zshef::config::osx() {
+function zshef::config::macos() {
     ! test -d /Applications/Docker.app/ || {
         mkdir -p ~/.iypymtiycaa/zsh/completions
         ln -f -s /Applications/Docker.app/Contents/Resources/etc/docker.zsh-completion ~/.iypymtiycaa/zsh/completions/_docker

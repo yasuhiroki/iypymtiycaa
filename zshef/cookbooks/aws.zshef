@@ -1,26 +1,26 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     zshef::util::mng::is_installed "aws" || {
-        zshef::util::os::mac::install "awscli"
+        zshef::util::os::macos::install "awscli"
     }
     zshef::util::mng::is_installed "ecs-cli" || {
-        my::download::osx::awsecscli::latest
+        my::download::macos::awsecscli::latest
     }
     zshef::util::mng::is_installed "sam" || {
-        zshef::util::os::mac::install "aws-sam-cli"
+        zshef::util::os::macos::install "aws-sam-cli"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "aws" && {
-        zshef::util::os::mac::update "awscli"
+        zshef::util::os::macos::update "awscli"
     }
     zshef::util::mng::is_installed "ecs-cli" && {
-        my::download::osx::awsecscli::latest
+        my::download::macos::awsecscli::latest
     }
     zshef::util::mng::is_installed "sam" && {
-        zshef::util::os::mac::update "aws-sam-cli"
+        zshef::util::os::macos::update "aws-sam-cli"
     }
 }
 
@@ -90,11 +90,11 @@ function my::install::debian::sam() {
     return ${rc}
 }
 
-function my::url::awsecscli::osx() {
+function my::url::awsecscli::macos() {
     echo "https://s3.amazonaws.com/amazon-ecs-cli/ecs-cli-darwin-amd64"
 }
 
-function my::download::osx::awsecscli::latest() {
-    curl $(my::url::awsecscli::osx)-latest -o ~/mybin/ecs-cli
+function my::download::macos::awsecscli::latest() {
+    curl $(my::url::awsecscli::macos)-latest -o ~/mybin/ecs-cli
     chmod 755 ~/mybin/ecs-cli
 }

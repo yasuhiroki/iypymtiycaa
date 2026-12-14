@@ -1,31 +1,33 @@
 #!/usr/bin/env zsh
 # > kotlin
 
-function zshef::install::osx() {
+function zshef::install::macos() {
     zshef::util::mng::is_installed "kotlin" || {
-        zshef::util::os::mac::install "kotlin"
+        zshef::util::os::macos::install "kotlin"
     }
 
     zshef::util::mng::is_installed "ktlint" || {
-        zshef::util::os::mac::install "ktlint"
+        zshef::util::os::macos::install "ktlint"
     }
 }
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "kotlin" && {
-        zshef::util::os::mac::update "kotlin"
+        zshef::util::os::macos::update "kotlin"
     }
 
     zshef::util::mng::is_installed "ktlint" && {
-        zshef::util::os::mac::update "ktlint"
+        zshef::util::os::macos::update "ktlint"
+    }
+}
+
+function zshef::install::debian::before() {
+    zshef::util::mng::is_installed "java" || {
+        zshef::util::os::debian::install "default-jdk-headless"
     }
 }
 
 function zshef::install::debian() {
-    zshef::util::mng::is_installed "java" || {
-        zshef::util::os::debian::install "default-jdk-headless"
-    }
-
     zshef::util::mng::is_installed "kotlin" || {
         my::install::debian::kotlin
     }

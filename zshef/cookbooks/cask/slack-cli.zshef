@@ -1,14 +1,14 @@
 #!/usr/bin/env zsh
 
-function zshef::install::osx() {
-    zshef::util::os::mac::is_installed "slack-cli" || {
-        zshef::util::os::mac::install "slack-cli"
+function zshef::install::macos() {
+    zshef::util::os::macos::is_installed "slack-cli" || {
+        zshef::util::os::macos::install "slack-cli"
     }
 }
 
 
-function zshef::update::osx() {
+function zshef::update::macos() {
     zshef::util::mng::is_installed "slack-cli" || {
-        zshef::util::os::mac::install "slack-cli"
+        zshef::util::os::macos::install "slack-cli"
     }
 }
