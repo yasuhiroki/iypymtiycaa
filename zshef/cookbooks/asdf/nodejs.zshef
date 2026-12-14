@@ -44,6 +44,8 @@ function my::update::modules() {
 
 function zshef::config() {
     mkdir -p ~/.iypymtiycaa/env ~/.iypymtiycaa/rc
-    echo 'export NODE_PATH=`npm root -g`'       > ~/.iypymtiycaa/env/noderc.sh
-    npm completion                             > ~/.iypymtiycaa/rc/noderc.sh
+    if zshef::util::mng::is_installed "npm"; then
+        printf 'export NODE_PATH=%q\n' "$(npm root -g)" > ~/.iypymtiycaa/env/noderc.sh
+        npm completion > ~/.iypymtiycaa/rc/noderc.sh
+    fi
 }
