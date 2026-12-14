@@ -26,6 +26,11 @@ EOH
 }
 
 function zshef::config::macos() {
+    local dir="${${(%):-%N}:A:h}/cookbooks/docker"
+    mkdir -p ~/mybin
+    cp "${dir}/inf" ~/mybin/inf
+    chmod +x ~/mybin/inf
+
     ! test -d /Applications/Docker.app/ || {
         mkdir -p ~/.iypymtiycaa/env ~/.iypymtiycaa/zsh/completions
         cat <<EOH > ~/.iypymtiycaa/env/dockerrc.sh

@@ -1,0 +1,129 @@
+#!/usr/bin/env zsh
+
+set -euo pipefail
+
+function usage() {
+    cat <<'EOF'
+Usage: inf [--gh] [--] [command [args...]]
+
+Run a command (default: zsh) inside the fudebako container with the current directory mounted at /workspace.
+
+Options:
+  --gh        Pass GH_TOKEN (from env or `gh auth token`) into the container
+  -h, --help  Show this help message
+
+Environment:
+  FUDEBAKO_IMAGE  Container image (default: yasuhiroki/fudebako-base:latest)
+EOF
+}
+
+function main() {
+    local with_gh=0
+    while (( $# > 0 )); do
+        case "$1" in
+            --gh)
+                with_gh=1
+                shift
+                ;;
+            -h|--help)
+                usage
+                exit 0
+                ;;
+            --)
+                shift
+                break
+                ;;
+            -*)
+                echo "inf: unknown option: $1" >&2
+                usage >&2
+                exit 1
+                ;;
+            *)
+                break
+                ;;
+        esac
+    done
+
+    local workdir="${PWD:A}"
+    local home_dir="${HOME:A}"
+    if [[ "${workdir}" == "/" || "${workdir}" == "${home_dir}" || "${home_dir}" == "${workdir}"/* ]]; then
+        echo "inf: refusing to mount '${workdir}' as /workspace" >&2
+        exit 1
+    fi
+
+    local image="${FUDEBAKO_IMAGE:-yasuhiroki/fudebako-base:latest}"
+    local slug="${workdir:t}"
+    slug="${slug//[^a-zA-Z0-9_.-]/_}"
+    local container_name="fudebako-${slug:-work}-$$"
+
+    local -a docker_args=(
+        run
+        --rm
+        --init
+        --name "${container_name}"
+        -i
+    )
+    if [[ -t 0 && -t 1 ]]; then
+        docker_args+=(-t)
+    fi
+
+    docker_args+=(
+        -v "${workdir}:/workspace"
+        -w /workspace
+        -e "TZ=${TZ:-Asia/Tokyo}"
+        -e "TERM=${TERM:-xterm-256color}"
+        -e "COLORTERM=${COLORTERM:-truecolor}"
+    )
+
+    # Worktree .git files point to the host's absolute common git dir; mount it at the same path.
+    if [[ -f "${workdir}/.git" ]] && command -v git >/dev/null 2>&1; then
+        local common_dir
+        common_dir="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+        if [[ -n "${common_dir}" ]]; then
+            local common_dir_abs="${common_dir:A}"
+            if [[ "${common_dir_abs}" != "${workdir}" && "${common_dir_abs}" != "${workdir}"/* ]]; then
+                docker_args+=(-v "${common_dir_abs}:${common_dir_abs}")
+            fi
+        fi
+    fi
+
+    if command -v git >/dev/null 2>&1; then
+        local git_name git_email
+        git_name="$(git config --get user.name 2>/dev/null || true)"
+        git_email="$(git config --get user.email 2>/dev/null || true)"
+        if [[ -n "${git_name}" ]]; then
+            docker_args+=(
+                -e "GIT_AUTHOR_NAME=${git_name}"
+                -e "GIT_COMMITTER_NAME=${git_name}"
+            )
+        fi
+        if [[ -n "${git_email}" ]]; then
+            docker_args+=(
+                -e "GIT_AUTHOR_EMAIL=${git_email}"
+                -e "GIT_COMMITTER_EMAIL=${git_email}"
+            )
+        fi
+    fi
+
+    if (( with_gh )); then
+        local gh_token="${GH_TOKEN:-}"
+        if [[ -z "${gh_token}" ]]; then
+            if ! command -v gh >/dev/null 2>&1; then
+                echo "inf: --gh requires GH_TOKEN or the gh CLI" >&2
+                exit 1
+            fi
+            gh_token="$(gh auth token)" || {
+                echo "inf: failed to obtain token from 'gh auth token'" >&2
+                exit 1
+            }
+        fi
+        # Pass GH_TOKEN via environment rather than -e KEY=VALUE to avoid exposing it in host ps output.
+        export GH_TOKEN="${gh_token}"
+        docker_args+=(-e GH_TOKEN)
+    fi
+
+    docker_args+=("${image}" "$@")
+    exec docker "${docker_args[@]}"
+}
+
+main "$@"
