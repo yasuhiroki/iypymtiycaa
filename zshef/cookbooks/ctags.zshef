@@ -1,5 +1,7 @@
 #!/usr/bin/env zsh
 
+source ${${(%):-%N}:A:h}/_func.sh
+
 function zshef::install::macos::before() {
     which -a ctags | grep -q '/usr/local/bin/ctags' && return 0
     brew tap universal-ctags/universal-ctags
@@ -38,6 +40,6 @@ function zshef::update::after() {
 }
 
 function my::y_ctags::install() {
-    mkdir -p ~/mybin
-    curl -sSL https://gist.githubusercontent.com/yasuhiroki/4a2bd87e7dc96f76cabda993086fa485/raw/f9fb25c13c4cd29dc2a3b5f209cc6d60917e581e/y_ctags -o ~/mybin/y_ctags && chmod +x ~/mybin/y_ctags
+    setopt local_options pipefail
+    curl -fsSL https://gist.githubusercontent.com/yasuhiroki/4a2bd87e7dc96f76cabda993086fa485/raw/f9fb25c13c4cd29dc2a3b5f209cc6d60917e581e/y_ctags | my::mybin::install y_ctags
 }

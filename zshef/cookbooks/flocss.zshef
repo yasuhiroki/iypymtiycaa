@@ -1,12 +1,18 @@
 #!/usr/bin/env zsh
 
+source ${${(%):-%N}:A:h}/_func.sh
+
 function zshef::install() {
-    mkdir -p ~/mybin
-    curl -sSL $(my::url) -o ~/mybin/mkflocss && chmod +x ~/mybin/mkflocss
+    my::install
 }
 
 function zshef::update() {
-    curl -sSL $(my::url) -o ~/mybin/mkflocss && chmod +x ~/mybin/mkflocss
+    my::install
+}
+
+function my::install() {
+    setopt local_options pipefail
+    curl -fsSL "$(my::url)" | my::mybin::install mkflocss
 }
 
 function my::url() {

@@ -1,5 +1,7 @@
 #!/usr/bin/env zsh
 
+source ${${(%):-%N}:A:h}/_func.sh
+
 function zshef::install::macos() {
     zshef::util::mng::is_installed "aws" || {
         zshef::util::os::macos::install "awscli"
@@ -95,6 +97,6 @@ function my::url::awsecscli::macos() {
 }
 
 function my::download::macos::awsecscli::latest() {
-    curl $(my::url::awsecscli::macos)-latest -o ~/mybin/ecs-cli
-    chmod 755 ~/mybin/ecs-cli
+    setopt local_options pipefail
+    curl -fsSL "$(my::url::awsecscli::macos)-latest" | my::mybin::install ecs-cli
 }

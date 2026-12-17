@@ -1,5 +1,7 @@
 #!/usr/bin/env zsh
 
+source ${${(%):-%N}:A:h}/../../_func.sh
+
 function zshef::install() {
     my::install
 }
@@ -9,5 +11,6 @@ function zshef::update() {
 }
 
 function my::install() {
-    curl -sSL https://raw.githubusercontent.com/thisredone/rb/master/rb -o ~/mybin/rb && chmod +x ~/mybin/rb
+    setopt local_options pipefail
+    curl -fsSL https://raw.githubusercontent.com/thisredone/rb/master/rb | my::mybin::install rb
 }

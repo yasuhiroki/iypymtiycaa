@@ -1,5 +1,7 @@
 #!/usr/bin/env zsh
 
+source ${${(%):-%N}:A:h}/_func.sh
+
 function zshef::install() {
     :
 }
@@ -27,9 +29,7 @@ EOH
 
 function zshef::config::macos() {
     local dir="${${(%):-%N}:A:h}/cookbooks/docker"
-    mkdir -p ~/mybin
-    cp "${dir}/inf" ~/mybin/inf
-    chmod +x ~/mybin/inf
+    my::mybin::install inf < "${dir}/inf"
 
     ! test -d /Applications/Docker.app/ || {
         mkdir -p ~/.iypymtiycaa/env ~/.iypymtiycaa/zsh/completions

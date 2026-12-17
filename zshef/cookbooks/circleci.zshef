@@ -1,14 +1,20 @@
 #!/usr/bin/env zsh
 
+source ${${(%):-%N}:A:h}/_func.sh
+
 function zshef::install() {
     zshef::util::mng::is_installed "circleci" || {
-        curl -fLSs https://circle.ci/cli | DESTDIR="$HOME/mybin" bash
+        my::install
     }
 }
 
 function zshef::update() {
     zshef::util::mng::is_installed "circleci" && {
-        curl -fLSs https://circle.ci/cli | DESTDIR="$HOME/mybin" bash
+        my::install
     }
 }
 
+function my::install() {
+    my::mybin::ensure || return 1
+    curl -fLSs https://circle.ci/cli | DESTDIR="$(my::mybin::dir)" bash
+}
