@@ -30,7 +30,6 @@ esac
 (
     cd "${GH_REPO_BASE_DIR}/iypymtiycaa/zshef"
     source ../../zshef/init.sh
-    zshef install zsh asdf
     zshef config zsh asdf
     source ~/.zshenv
 
