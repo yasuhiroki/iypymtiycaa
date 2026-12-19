@@ -2,6 +2,7 @@
 
 function zshef::config::macos() {
     local dir="${${(%):-%N}:A:h}/cookbooks/rex"
-    mkdir -p ~/.config/rex
+    mkdir -p ~/.config/rex/plugin
     cp "${dir}/init.lua" ~/.config/rex/init.lua
+    cp -r "${dir}/plugin/." ~/.config/rex/plugin/
 }

@@ -1,3 +1,24 @@
+local function config_dir()
+    local source = debug and debug.getinfo and debug.getinfo(1, "S").source or ""
+    local path = source:match("^@?(.*)/[^/]+$")
+    if path and path ~= "" then
+        return path
+    end
+    local xdg = os.getenv("XDG_CONFIG_HOME")
+    if xdg and xdg ~= "" then
+        return xdg .. "/rex"
+    end
+    return (os.getenv("HOME") or "") .. "/.config/rex"
+end
+
+local dir = config_dir()
+local search = dir .. "/?.lua;" .. dir .. "/?/init.lua"
+if not package.path:find(search, 1, true) then
+    package.path = package.path ~= "" and (search .. ";" .. package.path) or search
+end
+
+local select_pane = require("plugin.select_pane")
+
 local function collect_layout_block_ids(node, out)
     if not node then
         return
@@ -66,6 +87,8 @@ rex.action({
     end,
 })
 
+select_pane.register()
+
 rex.bind("cmd+shift+a", "client.palette.toggle")
 rex.bind("ctrl+q>ctrl+q", "pane.send_key", { key = "ctrl+q" })
 
@@ -95,6 +118,7 @@ rex.bind("resize/=", "pane.balance")
 rex.bind("resize/enter", "client.mode.exit")
 rex.bind("resize/ctrl+[", "client.mode.exit")
 rex.bind("ctrl+q>=", "pane.balance")
+rex.bind("ctrl+q>i", "select_pane")
 
 rex.bind("ctrl+q>/", "client.find.open")
 rex.bind("ctrl+q>[", "pane.copy_mode.enter")
