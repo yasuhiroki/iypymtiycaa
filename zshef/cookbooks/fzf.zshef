@@ -1,26 +1,29 @@
 #!/usr/bin/env zsh
 
 function zshef::install() {
-    zshef::util::mng::is_installed "fzf" || {
+    if ! zshef::util::mng::is_installed "fzf" && [[ ! -x "$HOME/.fzf/bin/fzf" ]]; then
         git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
         ~/.fzf/install --all --no-update-rc
-    }
+    fi
 }
 
 function zshef::update() {
-    zshef::util::mng::is_installed "fzf" && {
+    if [[ -d ~/.fzf/.git ]]; then
         (
-        test -d ~/.fzf || return 1
         cd ~/.fzf
         git clean -xf
         git pull
         ~/.fzf/install --all --no-update-rc
         )
-    }
+    fi
 }
 
 function zshef::config() {
-mkdir -p ~/.iypymtiycaa/rc
+mkdir -p ~/.iypymtiycaa/env ~/.iypymtiycaa/rc
+cat <<EOH > ~/.iypymtiycaa/env/fzfrc.sh
+[ -d "\$HOME/.fzf/bin" ] && path=("\$HOME/.fzf/bin" \$path)
+export PATH
+EOH
 cat <<EOH > ~/.iypymtiycaa/rc/fzfrc.sh
 export FZF_DEFAULT_OPTS='--reverse'
 export FZF_CTRL_R_OPTS="--preview 'echo {}' --preview-window down:3:hidden:wrap --bind '?:toggle-preview'"
