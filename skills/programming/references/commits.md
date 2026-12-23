@@ -1,6 +1,6 @@
 # Git Commit Guide
 
-Guidelines for Conventional Commits, commit separation, and documenting decisions.
+Guidelines for writing Git commits: Conventional Commits format, separating refactoring from feature implementation and bug fixes, and documenting decisions and rationale.
 
 ## 1. Conventional Commits Format
 
@@ -25,7 +25,7 @@ Guidelines for Conventional Commits, commit separation, and documenting decision
 | `style` | Formatting, whitespace, missing semicolons | None |
 | `chore` | Build tasks, package manager configs, maintenance | None |
 
-## 2. Separating Refactoring from Behavioral Changes
+## 2. Separating Refactoring from Feature Implementation and Bug Fixes
 
 ### 2.1 Rationale
 - Combining refactoring and logic changes obscures the review diff, making it difficult to verify functional correctness.
