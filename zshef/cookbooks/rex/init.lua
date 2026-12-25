@@ -18,6 +18,7 @@ if not package.path:find(search, 1, true) then
 end
 
 local select_pane = require("plugin.select_pane")
+local git_session = require("plugin.git_session")
 
 local function collect_layout_block_ids(node, out)
     if not node then
@@ -88,6 +89,7 @@ rex.action({
 })
 
 select_pane.register()
+git_session.register()
 
 rex.bind("cmd+shift+a", "client.palette.toggle")
 rex.bind("ctrl+q>ctrl+q", "pane.send_key", { key = "ctrl+q" })

@@ -5,4 +5,7 @@ function zshef::config::macos() {
     mkdir -p ~/.config/rex/plugin
     cp "${dir}/init.lua" ~/.config/rex/init.lua
     cp -r "${dir}/plugin/." ~/.config/rex/plugin/
+
+    mkdir -p ~/.iypymtiycaa/rc
+    cp "${dir}/rexrc.sh" ~/.iypymtiycaa/rc/rexrc.sh
 }
