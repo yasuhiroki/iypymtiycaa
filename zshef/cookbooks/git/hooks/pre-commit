@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_betterleaks() {
+    if command -v betterleaks >/dev/null 2>&1; then
+        command -v betterleaks
+        return 0
+    fi
+    local candidate
+    for candidate in /opt/homebrew/bin/betterleaks /usr/local/bin/betterleaks; do
+        if [[ -x "${candidate}" ]]; then
+            printf '%s\n' "${candidate}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+run_betterleaks() {
+    local betterleaks_bin
+    if ! betterleaks_bin="$(resolve_betterleaks)"; then
+        echo "[pre-commit] warning: betterleaks not found; skipping secret scan" >&2
+        return 0
+    fi
+
+    git diff --cached --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ \
+        | "${betterleaks_bin}" stdin --git-diff --redact --no-banner --log-level=warn
+}
+
+run_local_hook() {
+    # Use --git-common-dir rather than --git-path hooks/pre-commit because core.hooksPath
+    # redirects --git-path back to this global hook directory; --git-common-dir also handles worktrees.
+    local common_dir
+    common_dir="$(git rev-parse --git-common-dir)"
+    local local_hook="${common_dir}/hooks/pre-commit"
+
+    if [[ -x "${local_hook}" && ! "${local_hook}" -ef "$0" ]]; then
+        exec "${local_hook}" ${1+"$@"}
+    fi
+}
+
+run_betterleaks
+run_local_hook ${1+"$@"}

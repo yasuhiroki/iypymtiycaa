@@ -48,6 +48,7 @@ function zshef::config() {
     git config --global merge.tool vimdiff
 
     my::config::gitignore
+    my::config::hooks
     my::config::alias
     my::config::commit_template
 
@@ -59,6 +60,15 @@ function my::config::gitignore() {
 
     local dir="${${(%):-%N}:A:h}/cookbooks/git"
     cp ${dir}/ignore ~/.config/git/ignore
+}
+
+function my::config::hooks() {
+    mkdir -p ~/.config/git/hooks
+
+    local dir="${${(%):-%N}:A:h}/cookbooks/git/hooks"
+    cp "${dir}/pre-commit" ~/.config/git/hooks/pre-commit
+    chmod 755 ~/.config/git/hooks/pre-commit
+    git config --global core.hooksPath ~/.config/git/hooks
 }
 
 function my::config::alias() {
