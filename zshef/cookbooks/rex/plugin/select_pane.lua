@@ -178,14 +178,79 @@ local function resolve_ai_badge(proc_res, status_res)
     return nil
 end
 
-local function collect_pane_items(view)
-    if not view or not view.windows then
-        return {}, {}
+local function resolve_session_label(view, fallback_label)
+    if view and view.label and view.label ~= "" then
+        return view.label
+    end
+    if fallback_label and fallback_label ~= "" then
+        return fallback_label
+    end
+    return (view and view.session_id) or ""
+end
+
+local function collect_session_views()
+    local cur_ok, current_view = pcall(rex.session.view)
+    if not cur_ok then
+        current_view = nil
     end
 
-    local items = {}
-    local block_targets = {}
-    local default_home = os.getenv("HOME") or ""
+    local list_ok, list_res, list_err = pcall(rex.call, "session.list")
+    local list_labels = {}
+    if list_ok and list_res then
+        for _, s in ipairs(list_res.sessions or {}) do
+            if s.session_id then
+                list_labels[s.session_id] = s.label
+            end
+        end
+    end
+
+    local entries = {}
+    local seen_ids = {}
+
+    if current_view and current_view.session_id then
+        local matched_label = list_labels[current_view.session_id]
+        table.insert(entries, {
+            view = current_view,
+            label = resolve_session_label(current_view, matched_label),
+        })
+        seen_ids[current_view.session_id] = true
+    end
+
+    if not list_ok or not list_res then
+        rex.log("warn", "select_pane: session.list failed: " .. tostring(list_err or list_res))
+        return entries, current_view
+    end
+
+    for _, s in ipairs(list_res.sessions or {}) do
+        local sid = s.session_id
+        if sid and not seen_ids[sid] then
+            seen_ids[sid] = true
+            local view_ok, view, view_err = pcall(rex.call, "session.view", { session_id = sid })
+            if view_ok and view then
+                table.insert(entries, {
+                    view = view,
+                    label = resolve_session_label(view, s.label),
+                })
+            else
+                rex.log("warn", "select_pane: session.view failed for " .. tostring(sid) .. ": " .. tostring(view_err or view))
+            end
+        end
+    end
+
+    return entries, current_view
+end
+
+local function format_pane_title(session_label, tab_idx, pane_idx, display_title)
+    if session_label ~= "" then
+        return string.format("[%s] %d:%d %s", session_label, tab_idx, pane_idx, display_title)
+    end
+    return string.format("%d:%d %s", tab_idx, pane_idx, display_title)
+end
+
+local function collect_session_pane_items(view, session_label, items, block_targets, default_home)
+    if not view or not view.windows then
+        return
+    end
 
     for tab_idx, win in ipairs(view.windows) do
         local pane_idx = 0
@@ -193,6 +258,7 @@ local function collect_pane_items(view)
             for _, blk in ipairs(layer.blocks or {}) do
                 pane_idx = pane_idx + 1
                 block_targets[blk.block_id] = {
+                    session_id = view.session_id,
                     window_id = win.window_id,
                     tab_idx = tab_idx,
                 }
@@ -212,7 +278,7 @@ local function collect_pane_items(view)
 
                     table.insert(items, {
                         id = blk.block_id,
-                        title = string.format("%d:%d %s", tab_idx, pane_idx, display_title),
+                        title = format_pane_title(session_label, tab_idx, pane_idx, display_title),
                         subtitle = pwd ~= "" and pwd or nil,
                         detail = badge,
                         icon = "terminal",
@@ -220,11 +286,21 @@ local function collect_pane_items(view)
                 else
                     table.insert(items, {
                         id = blk.block_id,
-                        title = string.format("%d:%d %s", tab_idx, pane_idx, blk.label or blk.block_id),
+                        title = format_pane_title(session_label, tab_idx, pane_idx, blk.label or blk.block_id),
                     })
                 end
             end
         end
+    end
+end
+
+local function collect_pane_items(session_entries)
+    local items = {}
+    local block_targets = {}
+    local default_home = os.getenv("HOME") or ""
+
+    for _, entry in ipairs(session_entries or {}) do
+        collect_session_pane_items(entry.view, entry.label or "", items, block_targets, default_home)
     end
 
     return items, block_targets
@@ -264,8 +340,8 @@ local function focus_block_delayed(session_id, block_id)
 end
 
 function M.run(ctx)
-    local view = rex.session.view()
-    local items, block_targets = collect_pane_items(view)
+    local session_entries, current_view = collect_session_views()
+    local items, block_targets = collect_pane_items(session_entries)
     if #items == 0 then
         return
     end
@@ -280,17 +356,33 @@ function M.run(ctx)
     end
 
     local target = block_targets[selected_id]
-    local current_target = ctx and ctx.block_id and block_targets[ctx.block_id]
-    local is_same_window = target and current_target and (target.window_id == current_target.window_id)
+    if not target then
+        return
+    end
 
-    if target and not is_same_window then
+    local current_session_id = current_view and current_view.session_id or nil
+    local current_target = ctx and ctx.block_id and block_targets[ctx.block_id]
+    local current_window_id = (current_target and current_target.session_id == current_session_id and current_target.window_id)
+        or (current_view and current_view.active_window_id)
+    local is_same_session = (target.session_id == current_session_id)
+    local is_same_window = is_same_session and (target.window_id == current_window_id)
+
+    if not is_same_session then
+        pcall(rex.client.queue, "session.select", {
+            session_id = target.session_id,
+            window_id = target.window_id,
+        })
+    elseif not is_same_window then
         pcall(rex.client.queue, "client.tab.goto", { index = target.tab_idx })
     end
 
-    -- Defer focus until after rex.ui.pick dismisses (and client.tab.goto mounts any new tab),
+    -- Defer focus until after rex.ui.pick dismisses (and session.select / client.tab.goto mounts any target tab),
     -- otherwise closing the palette restores focus back to the pane that opened it.
-    if not focus_block_delayed(view.session_id, selected_id) then
-        rex.session.focus_block({ block_id = selected_id })
+    if not focus_block_delayed(target.session_id, selected_id) then
+        pcall(rex.call, "session.focus_block", {
+            session_id = target.session_id,
+            block_id = selected_id,
+        })
     end
 end
 
