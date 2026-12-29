@@ -276,18 +276,27 @@ local function find_target_window(view, block_id)
 end
 
 local function find_app_client_id(view, blk)
-    local res, err = rex.call("client.list")
-    if not res then
-        if err then
-            rex.log("warn", "git_session: client.list failed: " .. tostring(err))
+    local ok, res, err = pcall(rex.call, "client.list")
+    if not ok or not res then
+        if not ok or err then
+            rex.log("warn", "git_session: client.list failed: " .. tostring(not ok and res or err))
         end
         return nil
     end
 
     local app_clients = {}
+    local session_app_client_id = nil
     for _, c in ipairs(res.clients or {}) do
         if c.info and c.info.kind == "app" and c.connection_state == "connected" then
             app_clients[c.client_id] = true
+            if not session_app_client_id and view.session_id then
+                for _, sid in ipairs(c.session_ids or {}) do
+                    if sid == view.session_id then
+                        session_app_client_id = c.client_id
+                        break
+                    end
+                end
+            end
         end
     end
 
@@ -295,7 +304,23 @@ local function find_app_client_id(view, blk)
         return blk.owner
     end
 
-    for _, c in ipairs(view.clients or {}) do
+    if session_app_client_id then
+        return session_app_client_id
+    end
+
+    if not view.session_id then
+        return nil
+    end
+
+    local lc_ok, lc_res, lc_err = pcall(rex.call, "session.list_clients", { session_id = view.session_id })
+    if not lc_ok or not lc_res then
+        if not lc_ok or lc_err then
+            rex.log("warn", "git_session: session.list_clients failed: " .. tostring(not lc_ok and lc_res or lc_err))
+        end
+        return nil
+    end
+
+    for _, c in ipairs(lc_res.clients or {}) do
         if c.client_id and app_clients[c.client_id] then
             return c.client_id
         end
@@ -317,14 +342,32 @@ local function select_session_on_client(ctx, app_client_id, session_id, window_i
         pcall(rex.client.queue, "session.select", select_args)
         return
     end
-    local _, err = rex.call("client.perform", {
+    local ok, res, err = pcall(rex.call, "client.perform", {
         client_id = app_client_id,
         action = "session.select",
         args = select_args,
         origin = "api",
     })
-    if err then
+    if not ok then
+        rex.log("warn", "git_session: session.select failed: " .. tostring(res))
+    elseif err then
         rex.log("warn", "git_session: session.select failed: " .. tostring(err))
+    end
+end
+
+local function focus_transferred_window(ctx, app_client_id, session_id, window_id, block_id)
+    select_session_on_client(ctx, app_client_id, session_id, window_id)
+    if not block_id then
+        return
+    end
+    local ok, res, err = pcall(rex.call, "session.focus_block", {
+        session_id = session_id,
+        block_id = block_id,
+    })
+    if not ok then
+        rex.log("warn", "git_session: session.focus_block failed: " .. tostring(res))
+    elseif err then
+        rex.log("warn", "git_session: session.focus_block failed: " .. tostring(err))
     end
 end
 
@@ -411,7 +454,7 @@ function M.run(ctx, args)
             rex.log("warn", "git_session: transfer_window failed: " .. tostring(transfer_err))
             return
         end
-        select_session_on_client(ctx, app_client_id, existing_session_id, win.window_id)
+        focus_transferred_window(ctx, app_client_id, existing_session_id, win.window_id, blk and blk.block_id)
 
         local after_view = rex.call("session.view", { session_id = source_session_id })
         if after_view and #(after_view.windows or {}) == 0 then
@@ -450,7 +493,7 @@ function M.run(ctx, args)
         rex.log("warn", "git_session: transfer_window failed: " .. tostring(transfer_err))
         return
     end
-    select_session_on_client(ctx, app_client_id, created.session_id, win.window_id)
+    focus_transferred_window(ctx, app_client_id, created.session_id, win.window_id, blk and blk.block_id)
 end
 
 function M.register(opts)
