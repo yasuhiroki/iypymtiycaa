@@ -66,15 +66,17 @@ function _rex_git_resolve_repo() {
 
     if [[ -z "$repo" ]]; then
         local repo_dir="$common_dir"
-        if [[ "${repo_dir:t}" == ".git" ]]; then
+        if [[ "${repo_dir:t}" == ".git" || "${repo_dir:t}" == ".bare" ]]; then
             repo_dir="${repo_dir:h}"
         fi
+        local repo_name="${repo_dir:t}"
+        repo_name="${repo_name%.git}"
         local parent_dir="${repo_dir:h}"
         local home_dir="${HOME%/}"
         if [[ "$parent_dir" == "/" || "$parent_dir" == "$home_dir" ]]; then
-            repo="${repo_dir:t}"
+            repo="$repo_name"
         else
-            repo="${parent_dir:t}/${repo_dir:t}"
+            repo="${parent_dir:t}/${repo_name}"
         fi
     fi
 
@@ -97,20 +99,25 @@ function _rex_git_session_sync() {
     [[ -n "${REX_BLOCK:-}" ]] || return 0
 
     local rev_out
-    rev_out="$(git rev-parse --is-inside-work-tree --git-common-dir 2>/dev/null)" || {
+    rev_out="$(git rev-parse --is-inside-work-tree --is-bare-repository --git-common-dir 2>/dev/null)" || {
         _REX_GIT_LAST_KEY=""
         return 0
     }
     local -a rev=("${(@f)rev_out}")
-    if [[ "${rev[1]:-}" != "true" ]]; then
+    local in_work_tree="${rev[1]:-}"
+    local is_bare="${rev[2]:-}"
+    local raw_common_dir="${rev[3]:-}"
+    if [[ "$in_work_tree" != "true" && "$is_bare" != "true" ]]; then
         _REX_GIT_LAST_KEY=""
         return 0
     fi
 
-    local common_dir="${rev[2]:A}"
-    local repo branch
+    local common_dir="${raw_common_dir:A}"
+    local repo="" branch=""
     repo="$(_rex_git_resolve_repo "$common_dir" || true)"
-    branch="$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null || true)"
+    if [[ "$in_work_tree" == "true" ]]; then
+        branch="$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null || true)"
+    fi
     if [[ -z "$repo" && -z "$branch" ]]; then
         return 0
     fi

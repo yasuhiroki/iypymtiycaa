@@ -41,6 +41,32 @@ local function dirname(path)
     return parent
 end
 
+local function normalize_path(path)
+    if not path or path == "" then
+        return ""
+    end
+    local is_abs = (path:sub(1, 1) == "/")
+    local parts = {}
+    for seg in path:gmatch("[^/]+") do
+        if seg == "." then
+            -- skip
+        elseif seg == ".." then
+            if #parts > 0 and parts[#parts] ~= ".." then
+                table.remove(parts)
+            elseif not is_abs then
+                table.insert(parts, seg)
+            end
+        else
+            table.insert(parts, seg)
+        end
+    end
+    local joined = table.concat(parts, "/")
+    if is_abs then
+        return "/" .. joined
+    end
+    return joined ~= "" and joined or "."
+end
+
 local function decode_cwd(raw_cwd)
     if not raw_cwd or raw_cwd == "" then
         return ""
@@ -121,12 +147,10 @@ local function resolve_fallback_repo_name(common_dir)
     if not common_dir or common_dir == "" then
         return nil
     end
-    local normalized = common_dir
-    if #normalized > 1 then
-        normalized = normalized:gsub("/+$", "")
-    end
-    local repo_dir = basename(normalized) == ".git" and dirname(normalized) or normalized
-    local repo_name = basename(repo_dir)
+    local normalized = normalize_path(common_dir)
+    local tail = basename(normalized)
+    local repo_dir = (tail == ".git" or tail == ".bare") and dirname(normalized) or normalized
+    local repo_name = basename(repo_dir):gsub("%.git$", "")
     if repo_name == "" then
         return nil
     end
@@ -149,7 +173,7 @@ local function resolve_git_info(cwd)
     if not cwd or cwd == "" then
         return nil, nil
     end
-    local out = run_git(cwd, { "rev-parse", "--is-inside-work-tree", "--git-common-dir", "--show-toplevel" })
+    local out = run_git(cwd, { "rev-parse", "--is-inside-work-tree", "--is-bare-repository", "--git-common-dir" })
     if not out then
         return nil, nil
     end
@@ -158,14 +182,17 @@ local function resolve_git_info(cwd)
     for line in out:gmatch("[^\r\n]+") do
         table.insert(lines, line)
     end
-    if lines[1] ~= "true" then
+    local in_work_tree = (lines[1] == "true")
+    local is_bare = (lines[2] == "true")
+    if not in_work_tree and not is_bare then
         return nil, nil
     end
 
-    local common_dir = lines[2] or ""
+    local common_dir = lines[3] or ""
     if common_dir ~= "" and common_dir:sub(1, 1) ~= "/" then
         common_dir = cwd .. "/" .. common_dir
     end
+    common_dir = normalize_path(common_dir)
 
     local repo = nil
     local remote_url = resolve_remote_url(cwd)
@@ -176,11 +203,14 @@ local function resolve_git_info(cwd)
         repo = resolve_fallback_repo_name(common_dir)
     end
 
-    local branch_out = run_git(cwd, { "symbolic-ref", "--short", "HEAD" })
-        or run_git(cwd, { "rev-parse", "--short", "HEAD" })
-    local branch = branch_out and trim(branch_out) or nil
-    if branch == "" then
-        branch = nil
+    local branch = nil
+    if in_work_tree then
+        local branch_out = run_git(cwd, { "symbolic-ref", "--short", "HEAD" })
+            or run_git(cwd, { "rev-parse", "--short", "HEAD" })
+        branch = branch_out and trim(branch_out) or nil
+        if branch == "" then
+            branch = nil
+        end
     end
 
     return repo, branch
@@ -330,14 +360,16 @@ function M.run(ctx, args)
 
     local target_session = args.session
     local target_branch = args.branch
-    if not target_session or target_session == "" or not target_branch or target_branch == "" then
+    local need_session = (args.session == nil or args.session == "")
+    local need_branch = (args.branch == nil)
+    if need_session or need_branch then
         local cwd = (args.cwd and args.cwd ~= "") and args.cwd
             or resolve_block_cwd(view.session_id, blk and blk.block_id)
         local git_repo, git_branch = resolve_git_info(cwd)
-        if not target_session or target_session == "" then
+        if need_session then
             target_session = git_repo
         end
-        if not target_branch or target_branch == "" then
+        if need_branch then
             target_branch = git_branch
         end
     end
