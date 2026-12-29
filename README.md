@@ -21,6 +21,7 @@ This repository is my tips and useful scripts for me.
 - [git](https://github.com/git/git)
 - [gh](https://github.com/cli/cli)
 - [gitU.vim](https://github.com/yasuhiroki/gitU.vim)
+- [betterleaks](https://github.com/betterleaks/betterleaks)
 
 ### AI
 

@@ -1,0 +1,60 @@
+#!/usr/bin/env zsh
+
+function zshef::install::macos() {
+    zshef::util::mng::is_installed "betterleaks" || {
+        zshef::util::os::macos::install "betterleaks"
+    }
+}
+
+function zshef::update::macos() {
+    zshef::util::mng::is_installed "betterleaks" && {
+        zshef::util::os::macos::update "betterleaks"
+    }
+}
+
+function zshef::install::debian() {
+    zshef::util::mng::is_installed "betterleaks" || {
+        my::install::debian::betterleaks
+    }
+}
+
+function zshef::update::debian() {
+    zshef::util::mng::is_installed "betterleaks" && {
+        my::install::debian::betterleaks
+    }
+}
+
+function my::install::debian::betterleaks() {
+    local arch
+    case "$(uname -m)" in
+        x86_64) arch="x64" ;;
+        aarch64|arm64) arch="arm64" ;;
+        *)
+            zshef::util::log::error "Unsupported architecture: $(uname -m)"
+            return 1
+            ;;
+    esac
+
+    # Resolve tag via redirect instead of GitHub API to avoid unauthenticated rate limits in CI.
+    local latest_url
+    latest_url="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/betterleaks/betterleaks/releases/latest)" || return 1
+    local tag="${latest_url##*/}"
+    local version="${tag#v}"
+    if [[ -z "${version}" || "${tag}" != v* ]]; then
+        zshef::util::log::error "Failed to resolve betterleaks release version from: ${latest_url}"
+        return 1
+    fi
+
+    if zshef::util::mng::is_installed "betterleaks" && [[ "$(betterleaks version 2>/dev/null)" == "${version}" ]]; then
+        return 0
+    fi
+
+    local tmpdir
+    tmpdir="$(mktemp -d)" || return 1
+    curl -fsSL "https://github.com/betterleaks/betterleaks/releases/download/${tag}/betterleaks_${version}_linux_${arch}.tar.gz" -o "${tmpdir}/betterleaks.tar.gz" \
+        && tar -xzf "${tmpdir}/betterleaks.tar.gz" -C "${tmpdir}" betterleaks \
+        && sudo install -m 755 "${tmpdir}/betterleaks" /usr/local/bin/betterleaks
+    local rc=$?
+    rm -rf "${tmpdir}"
+    return ${rc}
+}
