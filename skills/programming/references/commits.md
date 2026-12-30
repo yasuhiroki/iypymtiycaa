@@ -23,7 +23,8 @@ Guidelines for writing Git commits: Conventional Commits format, separating refa
 | `test` | Adds or fixes tests | None |
 | `docs` | Documentation changes only | None |
 | `style` | Formatting, whitespace, missing semicolons | None |
-| `chore` | Build tasks, package manager configs, maintenance | None |
+| `build` | Changes affecting the build system or external dependencies | None |
+| `chore` | Maintenance tasks or auxiliary tools | None |
 
 ## 2. Separating Refactoring from Feature Implementation and Bug Fixes
 

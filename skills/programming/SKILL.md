@@ -57,7 +57,8 @@ Primary types:
 - `test`: Adding missing tests or correcting existing tests
 - `docs`: Documentation changes only
 - `style`: Changes that do not affect the meaning of the code (whitespace, formatting, semicolons)
-- `chore`: Maintenance tasks, build processes, or auxiliary tools
+- `build`: Changes that affect the build system or external dependencies
+- `chore`: Maintenance tasks or auxiliary tools
 
 See [references/commits.md](./references/commits.md) for detailed guidelines.
 
