@@ -28,6 +28,38 @@ wezterm.on("format-tab-title", function(tab, tabs, panes, config, hover, max_wid
     return tab.tab_index + 1 .. ': ' .. basename
 end)
 
+wezterm.on('user-var-changed', function(window, pane, name, value)
+    if name ~= 'kambam_focus' or type(value) ~= 'string' then
+        return
+    end
+    local pane_id = tonumber(value:match('^(%d+)'))
+    if not pane_id then
+        return
+    end
+    local target = wezterm.mux.get_pane(pane_id)
+    if not target then
+        return
+    end
+    local tab = target:tab()
+    if not tab then
+        return
+    end
+    local mux_win = tab:window()
+    if not mux_win then
+        return
+    end
+    local ws = mux_win:get_workspace()
+    if ws then
+        wezterm.mux.set_active_workspace(ws)
+    end
+    tab:activate()
+    target:activate()
+    local gui_win = mux_win:gui_window()
+    if gui_win then
+        gui_win:focus()
+    end
+end)
+
 local function active_copy_mode()
     return wezterm.action_callback(function(window, pane, _)
         window:perform_action(act.ActivateCopyMode, pane)
