@@ -1,11 +1,14 @@
 local wezterm = require 'wezterm'
 local act = wezterm.action
 local select_pane = require 'plugin.select_pane'
+local kambam_sync = require 'plugin.kambam_sync'
 
 local config = {}
 if wezterm.config_builder then
   config = wezterm.config_builder()
 end
+
+kambam_sync.setup()
 
 wezterm.on("update-right-status", function(window, pane)
     local local_date = wezterm.strftime("%F %H:%M:%S")
