@@ -18,6 +18,9 @@
     ],
     "agentStop": [
       { "type": "command", "bash": "sh ./set-state.sh complete", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
+    ],
+    "sessionEnd": [
+      { "type": "command", "bash": "sh ./set-state.sh done", "cwd": "${COPILOT_PLUGIN_ROOT}", "timeoutSec": 5 }
     ]
   }
 }
